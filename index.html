@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#120a2b"><title>Your Little Rose Garden</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#120a2b;color:#fbeeff;font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;touch-action:manipulation;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+svg{display:block}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:radial-gradient(55% 38% at 82% 9%,rgba(205,185,255,.24),transparent 70%),linear-gradient(#0e0826 0%,#1b1245 48%,#2b1a5e 78%,#3a2370 100%)}
+.moon{position:absolute;top:11%;right:9%;width:clamp(54px,14vw,92px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 62% 38%,rgba(190,170,225,.5) 0 8%,transparent 9%),radial-gradient(circle at 36% 62%,rgba(190,170,225,.4) 0 11%,transparent 12%),radial-gradient(circle at 35% 30%,#fffdf6,#ece0ff 60%,#c8b6f2);box-shadow:0 0 36px 10px rgba(225,205,255,.35),0 0 140px 50px rgba(150,120,255,.2);animation:glow 9s ease-in-out infinite alternate}
+header{position:relative;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px}
+h1{flex:1;margin:0;font-size:clamp(17px,5vw,24px);font-style:italic;font-weight:400;letter-spacing:.02em;text-shadow:0 0 18px rgba(255,150,210,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,214,240,.22);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);box-shadow:0 6px 22px rgba(10,0,40,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+.pill{display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:999px;font-size:18px}
+.pill svg{width:20px;height:20px;color:#ff8fb8}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:transform .15s,background .2s}
+.ib svg{width:22px;height:22px}
+.ib:active,.tool:active,.sw:active{transform:scale(.9)}
+#mus.off{opacity:.55}#mus.off::after{content:"";position:absolute;width:26px;height:2px;background:#ffd0e6;transform:rotate(-45deg);border-radius:2px}
+#mus{position:relative}
+.bump{animation:bump .5s cubic-bezier(.3,1.6,.5,1)}
+#garden{position:relative;flex:1;min-height:0;overflow:hidden}
+.ground{position:absolute;left:-5%;right:-5%;bottom:0;height:56%;border-radius:50% 50% 0 0/14% 14% 0 0;background:radial-gradient(70% 60% at 50% 0,#2f4f6e,#1c3a55 45%,#142a40);box-shadow:0 -12px 50px rgba(160,130,255,.12)}
+.hedge,.blades{position:absolute;left:0;width:100%;pointer-events:none}
+.hedge{bottom:50%;height:13%}.blades{bottom:0;height:12%}
+.blades path{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite alternate}
+#beds{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:min(96%,620px);height:84%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:0 2%;z-index:3}
+.plot{position:relative;cursor:pointer;min-height:0}
+.plot.back{transform:scale(.88) translateY(8%);filter:brightness(.88)}
+.soil{position:absolute;left:12%;right:12%;bottom:7%;height:13%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#6b4a5e,#3d2548 60%,#2a1838);box-shadow:0 6px 14px rgba(0,0,0,.4);display:grid;place-items:center;transition:filter .4s}
+.empty .soil{box-shadow:0 0 0 2px rgba(255,200,235,.3),0 0 22px rgba(255,150,210,.3);animation:beck 3s ease-in-out infinite}
+.empty .soil::after{content:"+";font-size:22px;color:rgba(255,220,240,.7);line-height:1}
+.wet .soil{filter:brightness(.6) saturate(1.3)}
+.plant{position:absolute;inset:0 0 9% 0;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite alternate;animation-delay:var(--d)}
+.plant svg{width:100%;height:100%;overflow:visible;animation:pop .8s cubic-bezier(.2,1.4,.4,1)}
+.plot[data-st="5"] .soil,.plot[data-st="6"] .soil{box-shadow:0 0 15px color-mix(in srgb,var(--g) 35%,transparent),0 6px 14px rgba(0,0,0,.4)}
+.plot.bloom svg{animation:pop .8s cubic-bezier(.2,1.4,.4,1)}
+.wig .lf{animation:lw .7s ease-in-out}
+.rays{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
+.bar{position:absolute;left:24%;right:24%;bottom:2%;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;opacity:.9}
+.empty .bar{opacity:0}.bloom .bar i{background:#ffe27a}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8fe8a8,#ff9ccf);transition:width .5s}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+#toast{position:absolute;top:6px;left:50%;transform:translate(-50%,-14px);z-index:9;max-width:88%;padding:10px 18px;border-radius:999px;font-size:15px;text-align:center;opacity:0;transition:.5s;pointer-events:none;background:rgba(40,20,90,.7)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#dock{position:relative;z-index:5;padding:8px 10px 10px;background:linear-gradient(transparent,rgba(14,6,40,.72) 35%);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#hint{text-align:center;font-size:13.5px;font-style:italic;color:#e6cdfa;min-height:20px;margin:0 0 8px;transition:opacity .5s}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tool{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .15s,box-shadow .3s}
+.tool svg.i{width:34px;height:34px}
+.tool b{position:absolute;right:-2px;bottom:-2px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#ff6fa8;color:#fff;font-size:12px;display:grid;place-items:center}
+#water{color:#a8dcff}
+.watering #water{background:linear-gradient(135deg,#4aa8ff,#7be0ff);color:#fff;box-shadow:0 0 26px rgba(110,200,255,.8)}
+#vars{display:flex;gap:3px;justify-content:center}
+.sw{width:clamp(34px,10.4vw,46px);aspect-ratio:1;border-radius:50%;border:2px solid transparent;background:radial-gradient(circle at 35% 30%,#fff 0 6%,var(--a) 28%,var(--b));box-shadow:0 0 12px var(--a);transition:transform .15s,border-color .2s}
+.sw.sel{border-color:#fff;transform:scale(1.14);box-shadow:0 0 20px var(--a)}
+#bm{position:relative;width:48px;height:46px}
+.mini{position:absolute;width:20px;height:20px;filter:drop-shadow(0 0 4px rgba(255,160,210,.6))}
+#bm svg.bk{position:absolute;left:0;bottom:0;width:48px;height:30px}
+#coll{position:absolute;right:10px;bottom:calc(100% + 6px);width:210px;padding:12px 14px;border-radius:18px;font-size:14px;opacity:0;transform:translateY(8px) scale(.96);pointer-events:none;transition:.3s;background:rgba(40,20,90,.85)}
+#coll.open{opacity:1;transform:none;pointer-events:auto}
+#coll div{display:flex;align-items:center;gap:8px;padding:3px 0}#coll i{width:12px;height:12px;border-radius:50%}#coll b{margin-left:auto}
+#coll p{margin:8px 0 0;font-size:12px;opacity:.7;font-style:italic}
+.can{position:fixed;left:0;top:0;width:64px;height:54px;z-index:9;color:#bfe6ff;pointer-events:none;opacity:0}
+.fly{position:fixed;left:0;top:0;pointer-events:none;z-index:30}
+.bf{position:fixed;left:0;top:0;width:28px;height:22px;pointer-events:none;z-index:6}
+.bf .w{transform-box:fill-box;transform-origin:50% 50%;animation:flap .25s ease-in-out infinite alternate}
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(10,4,32,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .6s}
+.modal.open{opacity:1;pointer-events:auto}
+.card{width:min(440px,100%);max-height:100%;overflow:auto;padding:28px 26px;border-radius:28px;text-align:center;transform:translateY(16px) scale(.97);transition:transform .7s cubic-bezier(.2,1,.3,1)}
+.open .card{transform:none}
+.card h2{margin:0 0 14px;font-size:clamp(24px,7vw,32px);font-style:italic;font-weight:400;line-height:1.2;text-shadow:0 0 22px rgba(255,150,210,.6)}
+.card p{margin:0 0 12px;line-height:1.55;font-size:17px;color:#f0dcff}
+.card ul{list-style:none;padding:0;margin:0 0 18px;text-align:left}.card li{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);line-height:1.4}
+.btn{display:inline-block;margin-top:6px;padding:14px 30px;min-height:48px;border-radius:999px;font-size:18px;background:linear-gradient(135deg,#ff7eb6,#b78bff);box-shadow:0 8px 26px rgba(255,110,190,.45);transition:transform .15s}
+.btn:active{transform:scale(.95)}.btn.alt{background:rgba(255,255,255,.12);box-shadow:none;margin:4px}
+.btn.danger{background:linear-gradient(135deg,#d93a66,#8e1c4a)}
+#welcome{background:radial-gradient(80% 60% at 50% 30%,rgba(120,70,200,.5),#0c0620);transition:opacity 1.2s}
+@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.8deg)}}
+@keyframes pop{0%{transform:scale(.6) translateY(8px);opacity:.3}100%{transform:none;opacity:1}}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 6px var(--g))}50%{filter:drop-shadow(0 0 18px var(--g)) brightness(1.1)}}
+@keyframes bump{50%{transform:scale(1.3)}}
+@keyframes beck{50%{box-shadow:0 0 0 2px rgba(255,200,235,.5),0 0 30px rgba(255,150,210,.5)}}
+@keyframes lw{30%{transform:rotate(9deg)}65%{transform:rotate(-6deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flap{to{transform:scaleX(.4)}}
+@keyframes glow{to{box-shadow:0 0 46px 14px rgba(225,205,255,.45),0 0 160px 60px rgba(150,120,255,.26)}}
+@media (prefers-reduced-motion:reduce){.plant,.blades path,.rays,.moon,.empty .soil{animation:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="rs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".55"/><circle cx="12" cy="12" r="6.5" fill="currentColor"/><path d="M12 8c3.5 0 4.5 3.5 2 5.5S8.5 14 9 11" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/></symbol>
+<symbol id="nt" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="18" r="2.6" fill="currentColor"/><circle cx="17" cy="16" r="2.6" fill="currentColor"/></symbol>
+<symbol id="gr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5M5.3 5.3l2.5 2.5M16.2 16.2l2.5 2.5M18.7 5.3l-2.5 2.5M7.8 16.2l-2.5 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="cn" viewBox="0 0 48 40"><path d="M9 14h22l-2 23H11z" fill="currentColor"/><path d="M31 19l13-11 2.5 3-12 13z" fill="currentColor"/><path d="M9 19C0 19 0 33 9 33" fill="none" stroke="currentColor" stroke-width="3.2"/><ellipse cx="20" cy="14" rx="11" ry="2.6" fill="#fff" opacity=".5"/></symbol>
+</defs></svg>
+<div id="app">
+<div class="moon"></div>
+<header>
+<h1>Your Rose Garden</h1>
+<div class="pill glass" id="tot"><svg><use href="#rs"/></svg><span id="total">0</span></div>
+<button class="ib glass" id="mus" aria-label="Toggle music"><svg><use href="#nt"/></svg></button>
+<button class="ib glass" id="gear" aria-label="Settings"><svg><use href="#gr"/></svg></button>
+</header>
+<main id="garden">
+<div class="ground"></div>
+<svg class="hedge" id="hedge" viewBox="0 0 400 60" preserveAspectRatio="none"></svg>
+<svg class="blades" id="blades" viewBox="0 0 400 40" preserveAspectRatio="none"></svg>
+<div id="beds"></div>
+<div id="toast" class="glass"></div>
+</main>
+<footer id="dock">
+<div id="hint"></div>
+<div class="row">
+<button class="tool glass" id="water" aria-label="Watering can" aria-pressed="false"><svg class="i"><use href="#cn"/></svg><b id="wc">0</b></button>
+<div id="vars"></div>
+<button class="tool glass" id="basket" aria-label="Rose collection"><div id="bm"></div><b id="cc">0</b></button>
+</div>
+<div id="coll" class="glass"></div>
+</footer>
+</div>
+<canvas id="fx"></canvas>
+<div id="welcome" class="modal"><div class="card glass" id="wcard"></div></div>
+<div id="tut" class="modal"><div class="card glass"><h2>How to tend your garden</h2><ul>
+<li>Tap empty soil to plant a seed of the rose you picked.</li><li>Tap a growing rose to encourage it.</li><li>Switch on the watering can, then tap plants to water them.</li><li>Double-tap a fully bloomed rose to collect it.</li></ul><button class="btn" data-close>Start planting</button></div></div>
+<div id="set" class="modal"><div class="card glass"><h2>Settings</h2><p>Music and sounds follow the note button at the top.</p>
+<button class="btn alt" id="how">How to play</button><button class="btn alt danger" id="reset">Reset garden</button><br><button class="btn" data-close>Back to the garden</button></div></div>
+<script>
+(()=>{'use strict';
+/* ===== Easy to customise: welcome text ===== */
+const WELCOME={title:'Welcome to Your Little Rose Garden 🌹',paras:['A little magical place where every flower grows with your care.','Plant a seed, give it some water, watch it bloom, and collect as many roses as your heart desires.','This little garden is yours.'],button:'Enter Garden'};
+const MESSAGES=['Every rose begins with a single seed.','The garden glows a little brighter tonight.','Take your time. Roses love patience.','A soft breeze is carrying petals through the garden.','Someone is very lucky to receive these roses.'];
+const HINTS=['Tap empty soil to plant','Tap a growing rose to help it grow','Water your roses with the can','Double-tap a bloomed rose to collect it'];
+const KEY='roseGarden.v1',N=6,HT=[0,0,0,22,44,60,68,72];
+const V={pink:{n:'Romantic pink rose',a:'#ff9cc4',b:'#e0508a',d:'#9c2a5c',g:'#ff7eb6'},red:{n:'Classic red rose',a:'#e8405c',b:'#a5173a',d:'#5a0a1e',g:'#ff4560'},white:{n:'Pure white rose',a:'#fffafc',b:'#e3d6f0',d:'#a99ac2',g:'#ffffff'},lav:{n:'Lavender rose',a:'#d2b6ff',b:'#9a6ae0',d:'#5a3a9e',g:'#b88cff'},gold:{n:'Golden magical rose',a:'#ffe68a',b:'#f0a826',d:'#a8640b',g:'#ffcc4d'}};
+const ORDER=Object.keys(V),$=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LOW_POWER=(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||
+  (navigator.deviceMemory&&navigator.deviceMemory<=4);
+const QUALITY=LOW_POWER?0.68:0.85;
+const MAX_PARTICLES=LOW_POWER?100:170;
+const FPS=30, FRAME_MS=1000/FPS;
+const uid=()=>Math.random().toString(36).slice(2,9);
+const stageFor=p=>p>=100?7:p>=75?6:p>=55?5:p>=35?4:p>=15?3:2;
+/* ===== State (validated on load so storage can never corrupt the garden) ===== */
+function blank(){return{plots:Array(N).fill(null),got:{pink:0,red:0,white:0,lav:0,gold:0},variety:'pink',music:false,seen:false,waters:0}}
+function cleanPlot(p){if(!p||!V[p.variety])return null;const pr=Math.min(100,Math.max(0,+p.progress||0));return{id:String(p.id||uid()),variety:p.variety,progress:pr,stage:stageFor(pr),bloom:pr>=100,wateredUntil:0,plantedAt:+p.plantedAt||Date.now()}}
+function load(){const b=blank();try{const r=JSON.parse(localStorage.getItem(KEY));if(!r)return b;if(Array.isArray(r.plots))b.plots=Array.from({length:N},(_,i)=>cleanPlot(r.plots[i]));ORDER.forEach(k=>{const n=r.got&&+r.got[k];b.got[k]=n>0?Math.floor(n):0});if(V[r.variety])b.variety=r.variety;b.music=!!r.music;b.seen=!!r.seen;b.waters=Math.max(0,Math.floor(+r.waters||0))}catch(e){}return b}
+let S=load(),saveT=0;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)}
+addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
+/* ===== Rose artwork (SVG generated per stage and variety) ===== */
+const ring=(cx,cy,n,d,rx,ry,f,st,o)=>{let s='';for(let i=0;i<n;i++)s+=`<ellipse cx="${cx}" cy="${cy-d}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${st}" stroke-width=".8" transform="rotate(${360/n*i+o} ${cx} ${cy})"/>`;return s};
+const bloom=(cx,cy,c)=>`<defs>
+<radialGradient id="rosePetal" cx="38%" cy="25%" r="78%">
+ <stop offset="0" stop-color="${c.a}"/><stop offset=".48" stop-color="${c.b}"/><stop offset="1" stop-color="${c.d}"/>
+</radialGradient>
+<linearGradient id="roseFold" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0" stop-color="${c.a}"/><stop offset=".55" stop-color="${c.b}"/><stop offset="1" stop-color="${c.d}"/>
+</linearGradient>
+<radialGradient id="roseHeart" cx="42%" cy="30%" r="75%">
+ <stop offset="0" stop-color="${c.a}"/><stop offset="1" stop-color="${c.d}"/>
+</radialGradient>
+</defs>
+<g transform="translate(${cx} ${cy})">
+ <ellipse cx="0" cy="5" rx="23" ry="17" fill="${c.d}" opacity=".2"/>
+ <!-- Outer petals: broad, naturally cupped and overlapping -->
+ <path d="M-2 13C-18 19-29 8-25-5C-22-15-11-19-3-11C-11-22 1-31 11-23C21-16 17-7 11-2C27-10 34 5 24 16C16 25 4 20-2 13Z" fill="url(#rosePetal)" stroke="${c.d}" stroke-width=".8"/>
+ <path d="M-19 5C-29-4-23-18-12-19C-4-20 0-12 1-5C-5-14-14-12-17-3C-18 1-17 4-15 8Z" fill="${c.a}" opacity=".8"/>
+ <path d="M4-17C10-29 25-22 24-10C23-4 18 0 12 2C18-7 14-14 4-17Z" fill="url(#roseFold)" stroke="${c.d}" stroke-width=".55"/>
+ <path d="M14 1C29-2 31 13 20 19C12 23 5 17 2 12C11 16 19 11 14 1Z" fill="url(#rosePetal)" stroke="${c.d}" stroke-width=".6"/>
+ <path d="M-13 10C-9 20 5 23 12 16C4 19-4 12-3 5Z" fill="${c.b}" opacity=".8"/>
+ <!-- Middle petals curl inward -->
+ <path d="M-14-5C-17-17-4-24 5-17C12-12 8-4 3 1C6-8-1-14-7-9C-10-7-11-4-10 0Z" fill="url(#roseFold)" stroke="${c.d}" stroke-width=".65"/>
+ <path d="M1-17C12-22 20-10 13-2C10 2 5 3 1 2C9-3 8-10 1-17Z" fill="${c.a}" stroke="${c.d}" stroke-width=".55"/>
+ <path d="M-10 3C-8-5 1-9 8-4C15 1 9 11 1 12C-5 12-10 9-10 3Z" fill="url(#rosePetal)" stroke="${c.d}" stroke-width=".65"/>
+ <!-- Central rolled petals and spiral -->
+ <path d="M-5-4C-2-13 10-12 12-4C14 3 6 8 0 5C-5 3-4-3 0-5C4-7 8-3 6 0C5 2 2 2 1 0" fill="none" stroke="${c.d}" stroke-width="3.2" stroke-linecap="round"/>
+ <path d="M-5-4C-2-13 10-12 12-4C14 3 6 8 0 5C-5 3-4-3 0-5" fill="none" stroke="${c.a}" stroke-width="1.35" stroke-linecap="round"/>
+ <!-- Fine petal folds and soft highlights -->
+ <path d="M-21-5Q-15-12-8-10M-7-20Q-1-22 4-17M17-13Q20-7 15-3M22 8Q17 14 11 12M-13 13Q-7 18-1 16" fill="none" stroke="${c.a}" stroke-width="1.15" opacity=".7" stroke-linecap="round"/>
+ <path d="M-17-2Q-13-7-9-7M4-14Q10-15 12-10M17 5Q15 10 10 10" fill="none" stroke="#fff" stroke-width=".75" opacity=".35" stroke-linecap="round"/>
+</g>`;
+const sepals=(cx,cy)=>`<path d="M${cx-9} ${cy+6}q9 12 18 0q-4 3-9 2q-5 1-9-2zM${cx-5} ${cy+8}l-5 5M${cx+5} ${cy+8}l5 5" fill="#2f9a58" stroke="#237a44" stroke-width="1"/>`;
+const leaf=(y,s)=>`<g transform="translate(50 ${y}) scale(${s} ${s})"><g class="lf"><path d="M0 0q18-16 32-2q-14 14-32 2z" fill="#3fb26e" stroke="#25804a" stroke-width="1"/><path d="M2 0q14-5 26-2M9-3l-2-4m8 2-1-4m7 3-1-3M11-2l-2 4m8-5-1 4" stroke="#25804a" stroke-width=".7" fill="none" opacity=".8"/></g></g><g transform="translate(50 ${y}) scale(${-s} ${s})"><g class="lf"><path d="M0 0q18-16 32-2q-14 14-32 2z" fill="#37a363" stroke="#25804a" stroke-width="1"/><path d="M2 0q14-5 26-2M9-3l-2-4m8 2-1-4m7 3-1-3M11-2l-2 4m8-5-1 4" stroke="#25804a" stroke-width=".7" fill="none" opacity=".8"/></g></g>`;
+function roseSVG(st,v){const c=V[v],h=HT[st],cy=140-h-2;let s='<svg viewBox="0 0 100 150">';
+if(st===2)s+=`<circle cx="50" cy="138" r="9" fill="${c.g}" opacity=".18"/><ellipse cx="50" cy="138" rx="5.5" ry="3.6" fill="#9a6a44" stroke="#5e3a22"/><ellipse cx="49" cy="137" rx="2" ry="1" fill="#d9a878"/>`;
+else{s+=`<path d="M50 140C47 ${140-h*.4} 53 ${140-h*.7} 50 ${140-h}" stroke="#2f9a58" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+if(st===3)s+=leaf(140-h+4,.55);else s+=leaf(140-h*.36,1)+leaf(140-h*.64,.8);
+if(st===5)s+=`<ellipse cx="50" cy="${cy}" rx="8" ry="12.5" fill="${c.a}" stroke="${c.d}" stroke-width=".9"/><path d="M44 ${cy-4}Q50 ${cy+7} 56 ${cy-4}M50 ${cy-12}q-3 8 0 20" stroke="${c.d}" fill="none" stroke-width=".9"/>`+sepals(50,cy+4);
+if(st===6)s+=ring(50,cy,5,5,6,9.5,c.b,c.d,36)+`<ellipse cx="50" cy="${cy-1}" rx="9" ry="12.5" fill="${c.a}" stroke="${c.d}" stroke-width=".9"/><ellipse cx="46" cy="${cy-2}" rx="5" ry="11" fill="${c.a}" stroke="${c.d}" stroke-width=".9" transform="rotate(-20 50 ${cy+8})"/><ellipse cx="54" cy="${cy-2}" rx="5" ry="11" fill="${c.b}" stroke="${c.d}" stroke-width=".9" transform="rotate(20 50 ${cy+8})"/><path d="M45 ${cy-6}Q50 ${cy+2} 55 ${cy-6}" stroke="${c.d}" fill="none"/>`+sepals(50,cy+6);
+if(st===7){if(v==='gold'){let r='';for(let i=0;i<8;i++)r+=`<path d="M50 ${cy-34}l2.5 10h-5z" fill="#fff0a8" opacity=".6" transform="rotate(${i*45} 50 ${cy})"/>`;s+=`<g class="rays">${r}</g>`}s+=bloom(50,cy,c)}}
+return s+'</svg>'}
+const miniRose=v=>`<svg viewBox="22 38 56 56">${bloom(50,66,V[v])}</svg>`;
+/* ===== Build the garden ===== */
+const beds=$('#beds');
+beds.innerHTML=Array.from({length:N},(_,i)=>`<div class="plot${i<3?' back':''}" data-i="${i}" style="--d:-${(i*.9).toFixed(1)}s"><div class="soil"></div><div class="plant"></div><div class="bar"><i></i></div></div>`).join('');
+const plotEls=[...beds.children];
+function paint(i){const el=plotEls[i],p=S.plots[i],k=p?p.variety+p.stage:'0';
+if(el.dataset.k!==k){el.dataset.k=k;el.dataset.st=p?p.stage:0;el.querySelector('.plant').innerHTML=p?roseSVG(p.stage,p.variety):'';el.classList.toggle('empty',!p)}
+el.classList.toggle('bloom',!!p&&p.bloom);el.classList.toggle('wet',!!p&&p.wateredUntil>Date.now());el.style.setProperty('--g',p?V[p.variety].g:'#fff');el.querySelector('.bar i').style.width=(p?p.progress:0)+'%'}
+function pt(i,vx,vy){const s=plotEls[i].querySelector('.plant').getBoundingClientRect(),k=Math.min(s.width/100,s.height/150);return{x:s.left+(s.width-100*k)/2+vx*k,y:s.top+(s.height-150*k)/2+vy*k,k}}
+const flowerY=st=>140-HT[st]-2;
+function decor(){let sd=7;const r=()=>(sd=sd*16807%2147483647)/2147483647;let h='';
+for(let i=0;i<26;i++){const x=i*16+r()*8,y=34+r()*10,g=['#1f5a52','#27695a','#1b4b55'][i%3];h+=`<ellipse cx="${x}" cy="${y}" rx="${22+r()*8}" ry="${16+r()*8}" fill="${g}"/>`}
+for(let i=0;i<30;i++)h+=`<circle cx="${r()*400}" cy="${24+r()*26}" r="${1+r()*1.2}" fill="${['#ff9cc4','#d2b6ff','#fff'][i%3]}" opacity=".8"/>`;
+$('#hedge').innerHTML=h;let b='';for(let i=0;i<(LOW_POWER?34:48);i++){const x=r()*400,hh=14+r()*22;b+=`<path d="M${x} 40q${(r()-.5)*8} ${-hh*.6} ${(r()-.5)*14} ${-hh}" stroke="${['#2e7a5a','#3a8f66','#245f4e'][i%3]}" stroke-width="1.6" fill="none" stroke-linecap="round" style="animation-delay:-${(r()*4).toFixed(1)}s"/>`}$('#blades').innerHTML=b}
+/* ===== Audio (Web Audio, created only after a user gesture) ===== */
+let AC=null,master=null,amb=null;
+function audio(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.55;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,t,d,v,type){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05)}
+function startAmbient(){if(amb||!AC)return;const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6,t+3);g.connect(master);
+const os=[110,164.8,220.5].map(f=>{const o=AC.createOscillator(),og=AC.createGain();o.frequency.value=f;og.gain.value=.03;o.connect(og);og.connect(g);o.start();return o});
+const T=[523.25,587.33,659.25,783.99,880];const id=setInterval(()=>{if(AC.state==='running'&&!document.hidden)tone(T[Math.random()*5|0]*(Math.random()<.3?.5:1),AC.currentTime,3.4,.05)},2300);amb={g,os,id}}
+function stopAmbient(){if(!amb)return;const a=amb;amb=null;clearInterval(a.id);a.g.gain.setTargetAtTime(0,AC.currentTime,.4);setTimeout(()=>{a.os.forEach(o=>o.stop());a.g.disconnect()},1800)}
+const sfxOk=()=>S.music&&AC&&AC.state==='running';
+function sfx(n,gold){if(!sfxOk())return;const t=AC.currentTime;
+if(n==='plant')tone(196,t,.25,.12,'triangle');
+else if(n==='tap')tone(880,t,.18,.05);
+else if(n==='grow'){tone(660,t,.4,.06);tone(990,t+.08,.4,.05)}
+else if(n==='bloom')(gold?[523,659,784,1047,1319,1568]:[523,659,784,1047]).forEach((f,i)=>tone(f,t+i*.11,1.2,.07,'triangle'));
+else if(n==='collect'){tone(784,t,.4,.07,'triangle');tone(1175,t+.12,.6,.07,'triangle')}
+else if(n==='water'){const len=AC.sampleRate*.5|0,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2800;g.gain.value=.12;s.connect(f);f.connect(g);g.connect(master);s.start()}}
+/* ===== Canvas effects: stars, fireflies, petals, sparkles, water ===== */
+const cv=$('#fx'),cx=cv.getContext('2d');let W=0,H=0,stars=[],flies=[],P=[];
+function resize(){
+ const d=Math.min(LOW_POWER?1.15:1.5,(devicePixelRatio||1));
+ W=innerWidth;H=innerHeight;cv.width=Math.round(W*d);cv.height=Math.round(H*d);
+ cx.setTransform(d,0,0,d,0,0);
+ stars=Array.from({length:RM?20:(LOW_POWER?28:42)},()=>({x:Math.random()*W,y:Math.random()*H*.5,r:Math.random()*1.3+.3,p:Math.random()*6}));
+ flies=Array.from({length:RM?5:(LOW_POWER?8:13)},()=>({x:Math.random()*W,y:H*.35+Math.random()*H*.6,a:Math.random()*6,p:Math.random()*6,s:8+Math.random()*12}));
+}
+const glow=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,200,1)');r.addColorStop(.25,'rgba(210,255,120,.6)');r.addColorStop(1,'rgba(180,255,100,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return c})();
+function burst(x,y,n,cols,o){o=o||{};const count=Math.min(n,MAX_PARTICLES-P.length);for(let k=0;k<count;k++){const a=Math.random()*6.283,s=(o.s||60)*(.3+Math.random());P.push({k:o.k||'s',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(o.up||0),g:o.g==null?40:o.g,t:0,max:(o.l||1)*(.6+Math.random()*.6),r:o.r||2.2,c:cols[k%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*6})}}
+function petals(x,y,n,cols){burst(x,y,n,cols,{k:'p',s:55,up:40,g:30,l:3.5,r:5})}
+function frame(t,dt){cx.clearRect(0,0,W,H);
+const night=.65+.35*Math.sin(t/18000);
+for(const s of stars){cx.globalAlpha=.35+.55*Math.abs(Math.sin(t/1400+s.p));cx.fillStyle='#fff';cx.fillRect(s.x,s.y,s.r,s.r)}
+for(const f of flies){f.a+=(Math.random()-.5)*2.2*dt;f.x+=Math.cos(f.a)*f.s*dt;f.y+=Math.sin(f.a)*f.s*dt*.7;if(f.x<-20)f.x=W+10;if(f.x>W+20)f.x=-10;if(f.y<H*.3)f.y=H*.3;if(f.y>H)f.y=H*.7;cx.globalAlpha=night*(.35+.65*Math.max(0,Math.sin(t/700+f.p)));cx.drawImage(glow,f.x-9,f.y-9,18,18)}
+cx.globalCompositeOperation='lighter';
+for(let i=P.length-1;i>=0;i--){const q=P[i];q.t+=dt;if(q.t>q.max){P.splice(i,1);continue}
+if(q.k==='d'){q.vy+=900*dt;q.y+=q.vy*dt;if(q.y>=q.ty){P.splice(i,1);burst(q.x,q.ty,3,['#cfeeff','#fff'],{s:45,up:55,g:200,l:.5,r:1.6});continue}cx.globalAlpha=.9;cx.fillStyle=q.c;cx.fillRect(q.x-1,q.y-5,2,7);continue}
+q.vy+=q.g*dt;q.x+=q.vx*dt+(q.k==='p'?Math.sin(q.t*3+q.rot)*22*dt:0);q.y+=q.vy*dt;q.vx*=q.k==='p'?.985:.97;q.rot+=q.vr*dt;
+const al=Math.min(1,(q.max-q.t)*2.5);
+if(q.k==='p'){cx.globalCompositeOperation='source-over';cx.globalAlpha=al*.85;cx.fillStyle=q.c;cx.save();cx.translate(q.x,q.y);cx.rotate(q.rot);cx.beginPath();cx.ellipse(0,0,q.r,q.r*.55,0,0,6.283);cx.fill();cx.restore();cx.globalCompositeOperation='lighter'}
+else{cx.globalAlpha=al;cx.fillStyle=q.c;cx.beginPath();cx.arc(q.x,q.y,q.r*(.5+al*.5),0,6.283);cx.fill()}}
+cx.globalCompositeOperation='source-over';cx.globalAlpha=1}
+let raf=0,lt=0,frameCarry=0;
+function loop(t){
+ raf=requestAnimationFrame(loop);
+ if(!lt)lt=t;
+ const elapsed=Math.min(100,(t-lt));lt=t;frameCarry+=elapsed;
+ if(frameCarry<FRAME_MS)return;
+ const dt=Math.min(.05,frameCarry/1000);frameCarry=0;
+ frame(t,dt);
+}
+document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden){lt=performance.now();frameCarry=0;raf=requestAnimationFrame(loop)}});
+let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(resize,150)});
+/* ===== UI helpers ===== */
+let toastT=0;
+function say(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms||2800)}
+function bumpEl(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+function renderCounts(){const tot=ORDER.reduce((s,k)=>s+S.got[k],0);$('#total').textContent=tot;$('#cc').textContent=tot;$('#wc').textContent=S.waters;
+const list=[];ORDER.forEach(k=>{for(let j=0;j<Math.min(S.got[k],2);j++)list.push(k)});
+const pos=[[6,24],[20,30],[33,24],[12,36],[27,38],[2,32],[38,34],[20,18]];
+$('#bm').innerHTML=list.slice(0,8).map((k,j)=>`<span class="mini" style="left:${pos[j][0]}px;bottom:${pos[j][1]}px">${miniRose(k)}</span>`).join('')+'<svg class="bk" viewBox="0 0 48 30"><path d="M3 6h42l-5 22H8z" fill="#b57c4a"/><path d="M5 13h38M7 20h34M16 6l-2 22M26 6v22M36 6l2 22" stroke="#7a4e2a" stroke-width="1.4" fill="none"/><rect x="2" y="3" width="44" height="5" rx="2.5" fill="#d29a62"/></svg>';
+$('#coll').innerHTML=ORDER.map(k=>`<div><i style="background:${V[k].a}"></i>${V[k].n.replace(' rose','')}<b>${S.got[k]}</b></div>`).join('')+`<p>${tot} collected. There is no limit.</p>`}
+function renderVars(){$('#vars').innerHTML=ORDER.map(k=>`<button class="sw${k===S.variety?' sel':''}" data-v="${k}" aria-label="${V[k].n}" style="--a:${V[k].a};--b:${V[k].b}"></button>`).join('')}
+function renderMusic(){$('#mus').classList.toggle('off',!S.music)}
+/* ===== Garden actions ===== */
+function plant(i){S.plots[i]={id:uid(),variety:S.variety,progress:0,stage:2,bloom:false,wateredUntil:0,plantedAt:Date.now()};paint(i);const a=pt(i,50,138);burst(a.x,a.y,LOW_POWER?6:9,['#c9a27a','#8fe8a8','#ffd0e6'],{s:45,up:25,g:120,l:.8,r:1.8});sfx('plant');say('A seed is tucked in. Give it a tap and some water.');save()}
+function stageFx(i){const p=S.plots[i],a=pt(i,50,flowerY(p.stage));burst(a.x,a.y,14,['#9ff0b4','#fff',V[p.variety].g],{s:55,l:1});sfx('grow')}
+function onBloom(i){const p=S.plots[i],c=V[p.variety],gold=p.variety==='gold',a=pt(i,50,flowerY(7));
+burst(a.x,a.y,gold?(LOW_POWER?28:42):(LOW_POWER?14:22),gold?['#ffe27a','#fff','#ffb84a']:[c.g,'#fff',c.a],{s:gold?120:85,l:gold?1.8:1.3,r:gold?3:2.4});petals(a.x,a.y,gold?(LOW_POWER?8:12):(LOW_POWER?4:6),[c.a,c.b]);
+sfx('bloom',gold);say(gold?'The golden rose opened. Pure magic!':'Your rose has bloomed. Double-tap it to collect.',3400)}
+function grow(i,amt){const p=S.plots[i];if(!p||p.bloom||!(amt>0))return;const o=p.stage;p.progress=Math.min(100,p.progress+amt);p.stage=stageFor(p.progress);const bl=p.progress>=100;if(bl)p.bloom=true;paint(i);if(bl)onBloom(i);else if(p.stage>o)stageFx(i);save()}
+const cool=[];
+function tap(i){const p=S.plots[i],now=performance.now();if(now-(cool[i]||0)<200)return;cool[i]=now;const a=pt(i,50,flowerY(p.stage));
+burst(a.x,a.y,p.bloom?4:(LOW_POWER?5:7),[V[p.variety].g,'#fff','#ffe6a8'],{s:40,up:20,l:.8,r:2});sfx('tap');
+if(p.bloom)say('Fully bloomed. Double-tap to collect it.');else grow(i,7)}
+const canEl=document.createElement('div');canEl.className='can';canEl.innerHTML='<svg width="64" height="54" viewBox="0 0 48 40"><use href="#cn"/></svg>';document.body.appendChild(canEl);
+function water(i){const p=S.plots[i],now=performance.now();if(p.bloom){say('This rose is in full bloom. Turn off watering and double-tap to collect it.');return}
+if(now-(cool[i]||0)<500)return;cool[i]=now;const top=pt(i,50,flowerY(p.stage)),soil=pt(i,50,140);S.waters++;p.wateredUntil=Date.now()+4000;
+for(let k=0;k<(LOW_POWER?7:10)&&P.length<MAX_PARTICLES;k++)P.push({k:'d',x:top.x+(Math.random()-.5)*34,y:top.y-60-Math.random()*70,vy:60,ty:soil.y-4,t:0,max:3,c:k%3?'#9fd8ff':'#fff'});
+canEl.animate([{opacity:0,transform:`translate(${top.x+30}px,${top.y-90}px) rotate(0deg)`},{opacity:1,transform:`translate(${top.x+30}px,${top.y-90}px) rotate(-8deg)`,offset:.2},{opacity:1,transform:`translate(${top.x+24}px,${top.y-84}px) rotate(-38deg)`,offset:.6},{opacity:0,transform:`translate(${top.x+30}px,${top.y-90}px) rotate(0deg)`}],{duration:1100,easing:'ease-in-out'});
+sfx('water');const el=plotEls[i];el.classList.add('wig');setTimeout(()=>el.classList.remove('wig'),800);
+setTimeout(()=>{burst(top.x,top.y+20,8,['#fff','#cfeeff','#ffd6f0'],{s:40,up:15,l:.9,r:1.6})},450);
+$('#wc').textContent=S.waters;bumpEl($('#wc'));grow(i,14);paint(i);setTimeout(()=>paint(i),4100);save()}
+/* Double-tap collect: only a fully bloomed rose can be plucked */
+function pluck(i){const p=S.plots[i];if(!p||!p.bloom)return;const c=pt(i,50,flowerY(7)),sz=56*c.k,v=p.variety,col=V[v];
+S.plots[i]=null;paint(i);S.got[v]++;save();
+petals(c.x,c.y,LOW_POWER?7:10,[col.a,col.b,'#fff']);burst(c.x,c.y,LOW_POWER?12:18,[col.g,'#fff'],{s:90,l:1.1});
+const fl=document.createElement('div');fl.className='fly';fl.style.cssText=`width:${sz}px;height:${sz}px;--g:${col.g}`;fl.innerHTML=miniRose(v);document.body.appendChild(fl);
+const b=$('#basket').getBoundingClientRect(),tx=b.left+b.width/2-sz/2,ty=b.top+8-sz/2,sx=c.x-sz/2,sy=c.y-sz/2;
+const trail=setInterval(()=>{const r=fl.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,1,[col.g,'#fff'],{s:25,l:.7,r:1.8})},LOW_POWER?180:140);
+fl.animate([{transform:`translate(${sx}px,${sy}px) rotate(0deg) scale(1)`},{transform:`translate(${sx+(tx-sx)*.25}px,${sy-80}px) rotate(-18deg) scale(1.2)`,offset:.3},{transform:`translate(${tx}px,${ty}px) rotate(20deg) scale(.4)`}],{duration:1200,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'}).onfinish=()=>{clearInterval(trail);fl.remove();renderCounts();bumpEl($('#total'));bumpEl($('#cc'));burst(tx+sz/2,ty+sz/2,16,[col.g,'#fff'],{s:60,l:.9});sfx('collect');say('Another beautiful rose for your collection!',3000)}}
+/* ===== Input: pointer events on the garden (touch + mouse), manual double-tap ===== */
+let last={t:0,i:-1},waterMode=false;
+beds.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;const el=e.target.closest('.plot');if(!el)return;const i=+el.dataset.i;if(!(i>=0&&i<N))return;
+const now=performance.now(),dbl=last.i===i&&now-last.t<320;last={t:now,i};const p=S.plots[i];
+if(!p){plant(i);return}
+if(dbl&&p.bloom&&!waterMode){last={t:0,i:-1};pluck(i);return}
+if(waterMode)water(i);else tap(i)});
+beds.addEventListener('dblclick',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>e.preventDefault());
+$('#water').addEventListener('click',()=>{waterMode=!waterMode;$('#app').classList.toggle('watering',waterMode);$('#water').setAttribute('aria-pressed',waterMode);say(waterMode?'Watering mode on. Tap a plant.':'Watering mode off.',1800)});
+$('#vars').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b||!V[b.dataset.v])return;S.variety=b.dataset.v;renderVars();say(V[S.variety].n+' selected',1800);save()});
+$('#basket').addEventListener('click',e=>{e.stopPropagation();$('#coll').classList.toggle('open')});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#basket'))$('#coll').classList.remove('open');if(S.music&&!amb){audio();startAmbient()}});
+$('#mus').addEventListener('click',()=>{S.music=!S.music;if(S.music){audio();startAmbient()}else stopAmbient();renderMusic();save()});
+/* Modals */
+const openM=id=>$(id).classList.add('open'),closeM=id=>$(id).classList.remove('open');
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))if(m.id!=='welcome')m.classList.remove('open')}));
+$('#gear').addEventListener('click',()=>openM('#set'));
+$('#how').addEventListener('click',()=>{closeM('#set');openM('#tut')});
+let rsT=0;$('#reset').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.c){clearTimeout(rsT);delete b.dataset.c;b.textContent='Reset garden';const k=blank();k.seen=true;k.music=S.music;S=k;plotEls.forEach((_,i)=>paint(i));renderCounts();renderVars();save();closeM('#set');say('The garden is fresh and ready for new seeds.');return}
+b.dataset.c=1;b.textContent='Tap again to confirm';rsT=setTimeout(()=>{delete b.dataset.c;b.textContent='Reset garden'},4000)});
+/* Welcome screen (first visit only) */
+$('#wcard').innerHTML=`<h2>${WELCOME.title}</h2>${WELCOME.paras.map(t=>`<p>${t}</p>`).join('')}<button class="btn" id="enter">${WELCOME.button}</button>`;
+$('#enter').addEventListener('click',()=>{S.seen=true;S.music=true;audio();startAmbient();renderMusic();save();const w=$('#welcome');w.classList.remove('open');setTimeout(()=>openM('#tut'),900)});
+/* ===== Ambient life: growth over time, butterflies, petal showers, messages ===== */
+setInterval(()=>{if(document.hidden)return;S.plots.forEach((p,i)=>{if(!p)return;if(!p.bloom)grow(i,p.wateredUntil>Date.now()?.7:.25);else if(p.wateredUntil&&p.wateredUntil<Date.now()){p.wateredUntil=0;paint(i)}})},1000);
+function butterfly(){if(document.hidden||RM||LOW_POWER)return;const tg=S.plots.map((p,i)=>p?i:-1).filter(i=>i>=0),i=tg.length?tg[Math.random()*tg.length|0]:Math.random()*N|0,a=pt(i,50,flowerY(S.plots[i]?S.plots[i].stage:3)),y0=H*.3+Math.random()*H*.2,el=document.createElement('div');
+el.className='bf';el.innerHTML='<svg viewBox="0 0 30 24"><g class="w"><path d="M15 12C8 0 0 2 2 9c1 5 8 5 13 3z" fill="#ff9ccf"/><path d="M15 12C22 0 30 2 28 9c-1 5-8 5-13 3z" fill="#c8a2ff"/><path d="M15 12C9 14 5 22 9 22c4 0 6-5 6-10zM15 12c6 2 10 10 6 10-4 0-6-5-6-10z" fill="#ffd2ec"/></g></svg>';document.body.appendChild(el);
+el.animate([{transform:`translate(-40px,${y0}px)`},{transform:`translate(${a.x*.5}px,${y0-30}px)`,offset:.25},{transform:`translate(${a.x-14}px,${a.y-30}px)`,offset:.5},{transform:`translate(${a.x-10}px,${a.y-26}px)`,offset:.68},{transform:`translate(${W+40}px,${y0-90}px)`}],{duration:12000,easing:'ease-in-out'}).onfinish=()=>el.remove();
+setTimeout(()=>burst(a.x,a.y-20,6,['#ffd0f0','#fff'],{s:25,l:.8}),6000)}
+if(!LOW_POWER){setInterval(butterfly,52000);setTimeout(butterfly,12000)}
+setInterval(()=>{if(document.hidden||RM)return;burst(Math.random()*W,-6,1,['#ffb3d4','#e6c8ff','#ffd9e8'],{k:'p',s:6,up:-30,g:0,l:11,r:5})},LOW_POWER?4200:2800);
+setInterval(()=>{if(document.hidden||RM)return;for(let k=0;k<(LOW_POWER?5:8);k++)setTimeout(()=>burst(Math.random()*W,-6,1,['#ff9cc4','#ffd0e6','#e8c8ff'],{k:'p',s:8,up:-45,g:0,l:9,r:5.5}),k*220)},LOW_POWER?70000:58000);
+setInterval(()=>{if(!document.hidden&&!$('#toast').classList.contains('show'))say(MESSAGES[Math.random()*MESSAGES.length|0],3600)},52000);
+let hi=0;setInterval(()=>{const h=$('#hint');h.style.opacity=0;setTimeout(()=>{hi=(hi+1)%HINTS.length;h.textContent=waterMode?'Tap a growing rose to water it':HINTS[hi];h.style.opacity=1},500)},5500);
+/* ===== Start ===== */
+decor();resize();plotEls.forEach((_,i)=>paint(i));renderCounts();renderVars();renderMusic();$('#hint').textContent=HINTS[0];
+if(!S.seen)openM('#welcome');
+raf=requestAnimationFrame(loop);
+})();
+</script></body></html>
